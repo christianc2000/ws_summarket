@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    hikari:
+      connection-init-sql: SET search_path TO core, auth, products, inventory, purchases, treasury, sales, public
+
+  jpa:
+    show-sql: false
+
+summarket:
+  jwt:
+    secret: TestSecretKey_ForIntegrationTests_Min32!!
+    issuer: ws-summarket-test
+    access-token-minutes: 15
+    refresh-token-days: 7
+  security:
+    public-endpoints:
+      - /graphql
+      - /graphiql
+      - /actuator/health
+      - /actuator/info
+    bootstrap:
+      enabled: true
+      admin-email: admin@summarket.local
+      admin-password: ChangeMe123!
+      admin-display-name: Test Administrator

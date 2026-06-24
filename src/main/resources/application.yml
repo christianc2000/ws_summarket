@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: ws-summarket
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:summarket}
+    username: ${DB_USER:summarket}
+    password: ${DB_PASSWORD:summarket}
+    hikari:
+      connection-init-sql: SET search_path TO core, auth, products, inventory, purchases, treasury, sales, public
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: true
+    show-sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  graphql:
+    graphiql:
+      enabled: true
+    schema:
+      printer:
+        enabled: false
+      locations: classpath:graphql/
+      file-extensions: .graphqls
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+summarket:
+  jwt:
+    secret: ${JWT_SECRET:ChangeThisDevelopmentSecretKey_Min32Chars!!}
+    issuer: ${JWT_ISSUER:ws-summarket}
+    access-token-minutes: ${JWT_ACCESS_MINUTES:15}
+    refresh-token-days: ${JWT_REFRESH_DAYS:7}
+  security:
+    public-endpoints:
+      - /graphiql
+      - /vendor/**
+      - /actuator/health
+      - /actuator/info
+    bootstrap:
+      enabled: ${BOOTSTRAP_ADMIN_ENABLED:true}
+      admin-email: ${BOOTSTRAP_ADMIN_EMAIL:admin@summarket.local}
+      admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:ChangeMe123!}
+      admin-display-name: ${BOOTSTRAP_ADMIN_NAME:System Administrator}
+
+logging:
+  level:
+    root: INFO
+    com.summarket: DEBUG
+    org.springframework.graphql: INFO
+    org.hibernate.SQL: WARN

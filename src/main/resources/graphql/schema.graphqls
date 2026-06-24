@@ -1,0 +1,125 @@
+type Query {
+  health: HealthStatus!
+  me: UserProfile!
+  myMenus: [MenuNode!]!
+  menus: [MenuNode!]!
+  modules: [AppModule!]!
+  roles: [Role!]!
+  companies: [Company!]!
+  company(id: ID!): Company
+  branches(companyId: ID): [Branch!]!
+  branch(id: ID!): Branch
+}
+
+type Mutation {
+  login(input: LoginInput!): AuthPayload!
+  refreshToken(input: RefreshTokenInput!): AuthPayload!
+  logout(input: LogoutInput): Boolean!
+  createCompany(input: CreateCompanyInput!): Company!
+  updateCompany(id: ID!, input: UpdateCompanyInput!): Company!
+  deleteCompany(id: ID!): Boolean!
+  createBranch(input: CreateBranchInput!): Branch!
+  updateBranch(id: ID!, input: UpdateBranchInput!): Branch!
+  deleteBranch(id: ID!): Boolean!
+}
+
+type HealthStatus {
+  status: String!
+  application: String!
+  database: String!
+  activeModules: Int!
+  activeRoles: Int!
+}
+
+type AppModule {
+  id: ID!
+  code: String!
+  name: String!
+  description: String
+  sortOrder: Int!
+}
+
+type Role {
+  id: ID!
+  code: String!
+  name: String!
+  description: String
+  systemRole: Boolean!
+}
+
+type MenuNode {
+  id: ID!
+  code: String!
+  name: String!
+  routePath: String
+  icon: String
+  menuType: Int!
+  sortOrder: Int!
+  children: [MenuNode!]!
+}
+
+type UserProfile {
+  id: ID!
+  email: String!
+  displayName: String
+  permissions: [String!]!
+}
+
+type AuthPayload {
+  accessToken: String!
+  refreshToken: String!
+  expiresIn: Int!
+  user: UserProfile!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input RefreshTokenInput {
+  refreshToken: String!
+}
+
+input LogoutInput {
+  refreshToken: String
+}
+
+type Company {
+  id: ID!
+  legalName: String!
+  taxId: String!
+  countryCode: String!
+  status: Int!
+}
+
+input CreateCompanyInput {
+  legalName: String!
+  taxId: String!
+  countryCode: String!
+}
+
+input UpdateCompanyInput {
+  legalName: String!
+  taxId: String!
+  countryCode: String!
+}
+
+type Branch {
+  id: ID!
+  companyId: ID!
+  name: String!
+  address: String
+  status: Int!
+}
+
+input CreateBranchInput {
+  companyId: ID!
+  name: String!
+  address: String
+}
+
+input UpdateBranchInput {
+  name: String!
+  address: String
+}
